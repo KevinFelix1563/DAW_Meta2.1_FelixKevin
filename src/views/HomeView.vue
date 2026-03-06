@@ -33,12 +33,29 @@ import { RouterLink } from 'vue-router'
 import TarjetaConImagen from '../components/TarjetaConImagen.vue'
 import TablaDeDatos from '../components/TablaDeDatos.vue'
 
+// Imagenes iniciales por defecto
 const urlImagen1 = ref('https://picsum.photos/500/200')
-const urlImagen2 = ref('https://picsum.photos/500/200?t=123456789')
+const urlImagen2 = ref('https://picsum.photos/500/200?random=1')
 
-const rotarImagenes = () => {
-  const time = new Date().getTime()
-  urlImagen1.value = `https://picsum.photos/500/200?t=${time}`
-  urlImagen2.value = `https://picsum.photos/500/200?t=${time + 1}`
+// Nueva funcion asíncrona usando fetch
+const rotarImagenes = async () => {
+  try {
+    // Petición al endpoint de la API
+    const response = await fetch('https://picsum.photos/v2/list?page=1&limit=50')
+    const data = await response.json()
+
+    // Obtener dos indices aleatorios diferentes
+    let index1 = Math.floor(Math.random() * data.length)
+    let index2
+    do {
+      index2 = Math.floor(Math.random() * data.length)
+    } while (index1 === index2)
+
+    // Actualizar las variables reactivas construyendo la nueva URL con el ID
+    urlImagen1.value = `https://picsum.photos/id/${data[index1].id}/500/200`
+    urlImagen2.value = `https://picsum.photos/id/${data[index2].id}/500/200`
+  } catch (error) {
+    console.error('Hubo un error al obtener las imágenes de la API: ', error)
+  }
 }
 </script>
